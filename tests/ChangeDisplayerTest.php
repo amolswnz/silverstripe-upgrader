@@ -7,7 +7,7 @@ use SilverStripe\Upgrader\CodeCollection\CodeChangeSet;
 use SilverStripe\Upgrader\ChangeDisplayer;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class CodeChangeSetTest extends TestCase
+class ChangeDisplayerTest extends TestCase
 {
 
     protected function fixture()

@@ -164,7 +164,11 @@ EOF
                 ($val ? sprintf('=%s', escapeshellarg($val)) : '');
         }
 
-        $process = new Process($statement);
+        if (method_exists(Process::class, 'fromShellCommandline')) {
+            $process = Process::fromShellCommandline($statement);
+        } else {
+            $process = new Process($statement);
+        }
         $process->setTimeout(300);
 
         // Choose whether to display a progress indicator or not.
@@ -204,7 +208,11 @@ EOF
      */
     protected function testExecPath(string $execPath): bool
     {
-        $process = new Process($execPath. " about");
+        if (method_exists(Process::class, 'fromShellCommandline')) {
+            $process = Process::fromShellCommandline($execPath . " about");
+        } else {
+            $process = new Process($execPath . " about");
+        }
         $process->run();
         return $process->isSuccessful();
     }
@@ -266,9 +274,9 @@ EOF
         string $package,
         string $constraint = '*',
         string $workingDir = '',
-        bool   $showFeedback = false,
-        bool   $dev = false
-    ):void {
+        bool $showFeedback = false,
+        bool $dev = false
+    ): void {
         // Constrain our package to some version.
         if ($constraint) {
             $package .= ':"' . $constraint . '"';
@@ -313,8 +321,8 @@ EOF
      */
     public function update(
         string $workingDir = '',
-        bool   $showFeedback = false,
-        bool   $allowPlugins = false
+        bool $showFeedback = false,
+        bool $allowPlugins = false
     ): void {
         $showFeedback = $showFeedback && $this->out;
 

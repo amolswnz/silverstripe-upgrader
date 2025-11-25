@@ -24,9 +24,9 @@ class DoctorCommand extends AbstractCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $console = new SymfonyStyle($input, $output);
 
@@ -38,7 +38,7 @@ class DoctorCommand extends AbstractCommand
         $tasks = isset($config['doctorTasks']) ? $config['doctorTasks']: [];
         if (empty($tasks)) {
             $console->text("No tasks configured for this installation.");
-            return;
+            return 0;
         }
 
         $count = count($tasks);
@@ -54,7 +54,7 @@ class DoctorCommand extends AbstractCommand
         );
 
         if (!$console->confirm('Do you want to run the cleanup tasks?', false)) {
-            return;
+            return 0;
         };
 
 
@@ -76,6 +76,6 @@ class DoctorCommand extends AbstractCommand
         }
 
         $console->success("All tasks run");
-        return null;
+        return 0;
     }
 }

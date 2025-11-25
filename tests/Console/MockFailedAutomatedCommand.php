@@ -44,7 +44,7 @@ class MockFailedAutomatedCommand extends AbstractCommand implements AutomatedCom
             ]);
     }
 
-    public function execute(InputInterface $in, OutputInterface $output)
+    public function execute(InputInterface $in, OutputInterface $output): int
     {
         throw new RuntimeException('The shit has hit the fan.');
     }

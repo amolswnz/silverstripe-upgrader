@@ -59,9 +59,9 @@ class WebrootCommand extends AbstractCommand implements AutomatedCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Get our input variables
         $rootPath = $this->getRootPath($input);
@@ -80,7 +80,7 @@ class WebrootCommand extends AbstractCommand implements AutomatedCommand
         } catch (\InvalidArgumentException $ex) {
             // It's not a big deal if the command fails. It shouldn't stop an automated execution.
             $console->warning($ex->getMessage());
-            return null;
+            return 0;
         }
 
 
@@ -102,6 +102,6 @@ class WebrootCommand extends AbstractCommand implements AutomatedCommand
         }
 
 
-        return null;
+        return 0;
     }
 }

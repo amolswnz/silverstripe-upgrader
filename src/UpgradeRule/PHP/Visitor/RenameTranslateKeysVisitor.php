@@ -3,6 +3,7 @@
 namespace SilverStripe\Upgrader\UpgradeRule\PHP\Visitor;
 
 use PhpParser\Node;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Scalar;
 use PhpParser\NodeVisitorAbstract;
@@ -51,7 +52,7 @@ class RenameTranslateKeysVisitor extends NodeVisitorAbstract
         }
 
         // Check if this inside _t() call
-        if (! $this->isNodeRewritable($stringNode)) {
+        if (!$this->isNodeRewritable($stringNode)) {
             return;
         }
 
@@ -68,7 +69,7 @@ class RenameTranslateKeysVisitor extends NodeVisitorAbstract
         $replacement = $newClass . $rest;
         $replacementNode = new Scalar\String_(
             $replacement,
-            [ 'kind' => $stringKind ]
+            ['kind' => $stringKind]
         );
         $this->source->replaceNode($stringNode, $replacementNode);
     }
@@ -144,13 +145,14 @@ class RenameTranslateKeysVisitor extends NodeVisitorAbstract
         }
 
         // Test if method call to _t()
-        if ($node instanceof Expr\FuncCall // _t()
+        if (
+            $node instanceof Expr\FuncCall // _t()
             || $node instanceof Expr\MethodCall // $this->_t()
             || $node instanceof Expr\StaticCall // i18n::_t()
         ) {
             // Get full func call name
             $name = $node->name;
-            if ($name instanceof Node\Name) {
+            if ($name instanceof Node\Name || $name instanceof Identifier) {
                 $name = $name->toString();
             }
             if ($name === '_t') {

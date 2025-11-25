@@ -29,11 +29,20 @@ $fs->copy(PACKAGE_ROOT . 'composer.lock', BUILD_FOLDER . '/composer.lock');
 $fs->copy(PACKAGE_ROOT . '.env', BUILD_FOLDER . '/.env');
 
 // Install dependencies
-$composerStatement = sprintf(
-    'composer install --prefer-dist --no-dev --optimize-autoloader --optimize-autoloader --working-dir=%s',
-    BUILD_FOLDER
+$composerStatement = [
+    'composer',
+    'install',
+    '--prefer-dist',
+    '--no-dev',
+    '--optimize-autoloader',
+    '--working-dir=' . BUILD_FOLDER
+];
+$process = Process::fromShellCommandline(
+    sprintf(
+        'composer install --prefer-dist --no-dev --optimize-autoloader --working-dir=%s',
+        BUILD_FOLDER
+    )
 );
-$process = new Process($composerStatement);
 $process->run();
 
 // Compile the executable
@@ -50,7 +59,7 @@ $fs->chmod($compiledPath, 0755);
 
 // Clean up
 $fs->remove(BUILD_FOLDER);
-$process = new Process($compiledPath);
+$process = Process::fromShellCommandline($compiledPath);
 try {
     $process->mustRun();
     echo "Phar built to: $compiledPath \n";

@@ -14,13 +14,13 @@ class ApiChangeWarningsRuleTest extends TestCase
     use FixtureLoader;
     use InspectCodeTrait;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->setUpInspect();
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         $this->tearDownInspect();
         parent::tearDown();
@@ -83,6 +83,6 @@ PHP;
         $line = preg_replace('/.*:(\d+).*/', '$1', $warning);
         $lines = explode("\n", $input);
 
-        return is_numeric($line) ? $lines[$line-1] : null;
+        return is_numeric($line) ? $lines[$line - 1] : null;
     }
 }

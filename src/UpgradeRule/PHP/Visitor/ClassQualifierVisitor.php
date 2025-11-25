@@ -85,6 +85,9 @@ class ClassQualifierVisitor extends NameResolver
 
     public function __construct(MutableSource $source, $namespace, $classes, $insertAt)
     {
+        // Call parent constructor for PHP Parser 5.x compatibility
+        parent::__construct();
+
         $this->fileClasses = $classes;
         $this->source = $source;
         $this->newNamespace = $namespace;
@@ -124,14 +127,17 @@ class ClassQualifierVisitor extends NameResolver
      * @param Node\Name $node
      * @return Node\Name
      */
-    protected function resolveClassName(Node\Name $node)
+    protected function resolveClassName(Node\Name $node): Node\Name
     {
         // Follow core name resolver to fully qualify this name
         $node = parent::resolveClassName($node);
 
+        // Handle both PHP Parser 4 ($parts property) and PHP Parser 5 ($name string property)
+        $parts = property_exists($node, 'parts') ? $node->parts : explode('\\', $node->toString());
+
         // Record alias for un-namespaced classes
         /** @var Node\Name $node */
-        if (count($node->parts) === 1) {
+        if (count($parts) === 1) {
             $name = $node->toString();
 
             // If this class is declared in this file, then don't alias,
@@ -143,11 +149,11 @@ class ClassQualifierVisitor extends NameResolver
         }
 
         // Remove redundant aliases for classes in the same namespace
-        if (count($node->parts) > 1) {
+        if (count($parts) > 1) {
             // Check namespace for this item
-            $parts = $node->parts;
-            $className = array_pop($parts);
-            $namespace = implode('\\', $parts);
+            $partsCopy = $parts;
+            $className = array_pop($partsCopy);
+            $namespace = implode('\\', $partsCopy);
 
             // Remove namespace from this since it's no longer necessary
             if ($namespace === $this->newNamespace) {

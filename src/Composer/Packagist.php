@@ -95,7 +95,7 @@ class Packagist
 
         // If the info wasn't in the cache let's make a query to packagist.
         if (!$data) {
-            $data = $this->makeRequest("/p/{$vendor}/{$packageName}.json");
+            $data = $this->makeRequest("/packages/{$vendor}/{$packageName}.json");
             $this->writeToCache($vendor, $packageName, $data);
         }
 

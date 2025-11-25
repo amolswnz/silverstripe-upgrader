@@ -5,10 +5,19 @@
 [![Build Status](https://api.travis-ci.com/silverstripe/silverstripe-upgrader.svg?branch=master)](https://travis-ci.com/silverstripe/silverstripe-upgrader)
 [![SilverStripe supported module](https://img.shields.io/badge/silverstripe-supported-0071C4.svg)](https://www.silverstripe.org/software/addons/silverstripe-commercially-supported-module-list/)
 
-Upgrader is a framework for automating the upgrade of code to handle API changes in dependent libraries.
+Upgrader is a framework for automating the upgrade of code from **SilverStripe 3 to SilverStripe 4**. This tool handles API changes, namespacing, folder structure reorganization, and other migration tasks.
+
 See the [4.x upgrading guide](https://docs.silverstripe.org/en/4/upgrading/) for step-by-step instructions.
 
 Developed by @sminnee and @tractorcow with inspiration and encouragement from @camspiers
+
+## Requirements
+
+- **PHP 8.1, 8.2, or 8.3** (PHP 7.x is no longer supported)
+- **Composer** (for dependency management)
+- A SilverStripe 3 project that you want to upgrade to SilverStripe 4
+
+> **Note**: This tool is specifically designed for upgrading from SilverStripe 3 to SilverStripe 4. It is not intended for upgrading from SilverStripe 4 to SilverStripe 5.
 
 ## Install
 
@@ -46,7 +55,7 @@ The following commands are available:
 * [`doctor`](#doctor): Run all cleanup tasks configured for this project
 * [`environment`](#environment): Migrate settings from `_ss_environment.php` to .env
 * [`inspect`](#inspect): Runs additional post-upgrade inspections, warnings, and rewrites to tidy up loose ends
-* [`reorganise`](#reorganise): Reorganise project folders from the SS3 `mysite` convention to the SS4 `app` convention
+* [`reorganise`](#reorganise): Reorganise project folders from the SilverStripe 3 `mysite` convention to the SilverStripe 4 `app` convention
 * [`self-update`](#self-update): Get the latest version of the SilverStripe upgrader.
 * [`upgrade`](#upgrade): Upgrade a set of code files to work with a newer version of a library.
 * [`webroot`](#webroot): Update a SilverStripe project to use the `public` webroot.
@@ -102,7 +111,7 @@ upgrade-code add-namespace <namespace> <filepath> [--root-dir=<dir>] [--write] [
 Example:
 
 ```bash
-upgrade-code add-namespace "My\Namespace" ./mysite/code/SomeCode.php --write -vvv
+upgrade-code add-namespace "My\Namespace" ./app/src/SomeCode.php --write -vvv
 ```
 
 * Make sure you run this in your project root, or set the root with --root-dir.
@@ -118,7 +127,7 @@ that referenced the un-namespaced versions of these classes.
 
 ### `recompose`
 
-You can use this command to upgrade your `composer.json` dependencies from SilverStripe 3 to Silverstripe 4.
+You can use this command to upgrade your `composer.json` dependencies from SilverStripe 3 to SilverStripe 4.
 
 ```bash
 upgrade-code recompose [--root-dir=<dir>] [--write] [--strict] [-vvv] [--recipe-core-constraint=*] [--cwp-constraint] [--composer-path=composer]
@@ -127,7 +136,7 @@ upgrade-code recompose [--root-dir=<dir>] [--write] [--strict] [-vvv] [--recipe-
 Example:
 
 ```bash
-upgrade-code recompose --root-dir=/var/www/SS_project --write --recipe-core-constraint="4.1"
+upgrade-code recompose --root-dir=/var/www/SS_project --write --recipe-core-constraint="^4.13"
 ```
 
 * You may end up with broken dependencies after running this command. You'll have to resolve those broken issues
@@ -172,7 +181,7 @@ user-made customisations to `.htaccess` or other project files.
 
 ### `environment`
 
-You can use this command to migrate an SilverStripe 3 `_ss_environment.php` file to the `.env` format used by
+You can use this command to migrate a SilverStripe 3 `_ss_environment.php` file to the `.env` format used by
 SilverStripe 4.
 
 ```bash
@@ -186,7 +195,7 @@ upgrade-code environment --root-dir=/var/www/SS_project --write -vvv
 ```
 
 * The command doesn't assume your `_ss_environment.php` file is in your root folder. Like SilverStripe 3, it will
-recursively check the parent folder until it finds an `_ss_environment.php` or an unreadable folder.
+recursively check parent folders until it finds an `_ss_environment.php` file or reaches an unreadable folder.
 * If your `_ss_environment.php` file contains unusual logic (conditional statements or loops), you will get a warning.
 `upgrade-code` will still try to convert the file, but you should double-check the output.
 * If you want to just do a dry-run, skip the `--write` params.
@@ -222,7 +231,7 @@ Add the `--skip-visibility` option to ignore this.
 ### `reorganise`
 
 You can use this command to reorganise your folder structure to conform to the new structure introduced with SilverStripe 4.1.
-Your `mysite` folder will be renamed to `app` and your `code` folder will be rename to `src`.
+Your `mysite` folder will be renamed to `app` and your `code` folder will be renamed to `src`.
 
 `upgrade-code reorganise [--root-dir=<dir>] [--write] [--recursive] [-vvv]`
 
@@ -254,7 +263,7 @@ upgrade-code upgrade <path> [--root-dir=<root>] [--write] [--rule] [-vvv] [---pr
 Example
 
 ```bash
-upgrade-code upgrade ./mysite/code
+upgrade-code upgrade ./app/src
 ```
 
 This will look at all class maps, and rename any references to renamed classes to the correct value.
@@ -407,7 +416,7 @@ excludedPaths:
 
 ### `webroot`
 
-Configure your project to use the `public` web root structure introduced with SilverStripe 4.1 ([details]((https://docs.silverstripe.org/en/4/changelogs/4.1.0/#upgrade-public-folder-optional)).
+Configure your project to use the `public` web root structure introduced with SilverStripe 4.1 ([details](https://docs.silverstripe.org/en/4/changelogs/4.1.0/)).
 
 ```bash
 upgrade-code webroot [--root-dir=<root>] [--write] [--composer-path=composer] [-vvv]

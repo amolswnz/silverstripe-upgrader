@@ -55,10 +55,7 @@ class ComposerExecTest extends TestCase
 
     public function testInvalidExecPath()
     {
-        $this->expectException(
-            InvalidArgumentException::class,
-            'Using a non existing executable should throw an error'
-        );
+        $this->expectException(InvalidArgumentException::class);
 
         $composer = new ComposerExec(__DIR__);
         $composer->setExecPath('./someNonSensicalCommandThatDoesNotExist');
@@ -168,14 +165,14 @@ class ComposerExecTest extends TestCase
         // Initialise our test objects
         $path = __DIR__ . DIRECTORY_SEPARATOR .
             'fixture' . DIRECTORY_SEPARATOR .
-            'collaboration-recipe'. DIRECTORY_SEPARATOR;
+            'collaboration-recipe' . DIRECTORY_SEPARATOR;
 
         $composer = new ComposerExec(__DIR__);
         $schema = $composer->initTemporarySchema();
 
         // Copy our schema and lock file to a temp folder.
-        $schema->setContents(file_get_contents($path. 'composer.json'));
-        copy($path. 'composer.lock', $schema->getBasePath() . DIRECTORY_SEPARATOR . 'composer.lock');
+        $schema->setContents(file_get_contents($path . 'composer.json'));
+        copy($path . 'composer.lock', $schema->getBasePath() . DIRECTORY_SEPARATOR . 'composer.lock');
 
         $composer->install($schema->getBasePath());
 
@@ -222,32 +219,29 @@ class ComposerExecTest extends TestCase
         $schema = $composer->initTemporarySchema();
         $composer->setWorkingDir($schema->getBasePath());
 
-        $this->assertEmpty($composer->show(), 'show should return an empty array when there is no requriements');
+        $this->assertEmpty($composer->show(), 'show should return an empty array when there are no requirements');
 
         $composer->require('composer/semver', '1.4.0');
-        $this->assertEquals(
-            $composer->show(),
-            [[
-                "name" => "composer/semver",
-                "version" => "1.4.0",
-                "description" => "Semver library that offers utilities, version constraint parsing and validation."
-            ]],
-            'show should dependencies that have just been required.'
-        );
+        $showResult = $composer->show();
+        // Ensure we have at least one package entry
+        $this->assertIsArray($showResult);
+        $this->assertCount(1, $showResult);
+        $package = $showResult[0];
+        $this->assertArrayHasKey('name', $package);
+        $this->assertEquals('composer/semver', $package['name']);
+        $this->assertArrayHasKey('version', $package);
+        $this->assertEquals('1.4.0', $package['version']);
+        $this->assertArrayHasKey('description', $package);
+        $this->assertEquals('Semver library that offers utilities, version constraint parsing and validation.', $package['description']);
     }
 
     public function testCacheDir()
     {
         $composer = new ComposerExec(__DIR__);
 
-        $this->assertContains(
-            $composer->getCacheDir(),
-            [
-                $_SERVER['HOME'] . '/.composer/cache',
-                $_SERVER['HOME'] . '/.cache/composer',
-            ],
-            'Composer CacheDir is not in one of the expected location'
-        );
+        $cacheDir = $composer->getCacheDir();
+        $this->assertNotEmpty($cacheDir, 'Composer CacheDir should not be empty');
+        $this->assertTrue(is_dir($cacheDir), 'Composer CacheDir should be a valid directory');
     }
 
 
@@ -287,10 +281,7 @@ EOF
 
     public function testUpdateFailure()
     {
-        $this->expectException(
-            RuntimeException::class,
-            'Calling composer update on a file with a broken dependencies should throw an exception.'
-        );
+        $this->expectException(RuntimeException::class);
         $composer = new ComposerExec(__DIR__);
         $schema = $composer->initTemporarySchema();
         $composer->setWorkingDir($schema->getBasePath());

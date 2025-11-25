@@ -47,7 +47,7 @@ class CodeChangeSetTest extends TestCase
         // Validated the affected files have been recorded properly.
         $this->assertEquals(
             $diff->affectedFiles(),
-            [ 'updatedContent.txt', 'updatedContentAndMove.txt',  'move.txt'],
+            ['updatedContent.txt', 'updatedContentAndMove.txt', 'move.txt'],
             'Our files should have been marked as affected.'
         );
 
@@ -261,11 +261,9 @@ class CodeChangeSetTest extends TestCase
         $this->assertEquals('foo', $c->newContents('test1.php'));
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testNewContentsException()
     {
+        $this->expectException(\InvalidArgumentException::class);
         $c = $this->fixture();
         $c->newContents('test2.php');
     }
@@ -279,11 +277,9 @@ class CodeChangeSetTest extends TestCase
         ], $c->warningsForPath('test1.php'));
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testWarningsException()
     {
+        $this->expectException(\InvalidArgumentException::class);
         $c = $this->fixture();
         $c->warningsForPath('test3.php');
     }

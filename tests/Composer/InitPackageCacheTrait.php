@@ -9,7 +9,7 @@ use SilverStripe\Upgrader\Composer\Packagist;
 trait InitPackageCacheTrait
 {
 
-    protected function setUp()
+    protected function setUp(): void
     {
         if (!file_exists('/tmp/silverstripe-upgrader-cache')) {
             mkdir('/tmp/silverstripe-upgrader-cache');
@@ -28,7 +28,7 @@ trait InitPackageCacheTrait
         parent::setUp();
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         Packagist::disableCacheFolders();
 

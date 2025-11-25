@@ -83,7 +83,7 @@ class AddNamespaceCommand extends AbstractCommand implements AutomatedCommand
     }
 
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $settings = array_merge($input->getOptions(), $input->getArguments());
 
@@ -187,6 +187,8 @@ class AddNamespaceCommand extends AbstractCommand implements AutomatedCommand
         } else {
             $output->writeln("Changes not saved; Run with --write to commit to disk");
         }
+
+        return 0;
     }
 
     /**

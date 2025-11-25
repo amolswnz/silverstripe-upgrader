@@ -38,10 +38,17 @@ class MutableSource
         $this->source = new MutableString($source);
         $this->prettyPrinter = new PrettyPrinter\Standard();
 
-        $lexer = new Lexer\Emulative([
-            'usedAttributes' => ['comments', 'startFilePos', 'endFilePos', 'startLine', 'endLine']
-        ]);
-        $parser = (new ParserFactory())->create(ParserFactory::PREFER_PHP5, $lexer);
+        // Support both old and new php-parser APIs
+        if (class_exists('PhpParser\PhpVersion')) {
+            // PHP Parser 5.x+
+            $parser = (new ParserFactory())->createForNewestSupportedVersion();
+        } else {
+            // PHP Parser 4.x
+            $lexer = new Lexer\Emulative([
+                'usedAttributes' => ['comments', 'startFilePos', 'endFilePos', 'startLine', 'endLine']
+            ]);
+            $parser = (new ParserFactory())->create(ParserFactory::PREFER_PHP5, $lexer);
+        }
         $this->ast = $parser->parse($source);
     }
 

@@ -16,7 +16,7 @@ class DotEnvLoaderTest extends TestCase
      */
     private $root;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->root = vfsStream::setup('ss_project_root');
     }
@@ -24,7 +24,7 @@ class DotEnvLoaderTest extends TestCase
     public function testGetInputContent()
     {
         // Let's try without any .env file
-        $dotenv = new DotEnvLoader($this->root->url() . '/.env', []);
+        $dotenv = new DotEnvLoader($this->root->url() . '/.env');
         $this->assertEmpty(
             $dotenv->getInputContent(),
             "Input content should be empty when there's no .env file"
@@ -32,7 +32,7 @@ class DotEnvLoaderTest extends TestCase
 
         // Let's try with an empty .env file.
         vfsStream::newFile('.env')->withContent('')->at($this->root);
-        $dotenv = new DotEnvLoader($this->root->url() . '/.env', []);
+        $dotenv = new DotEnvLoader($this->root->url() . '/.env');
         $this->assertEmpty(
             $dotenv->getInputContent(),
             "Input content should be empty when the .env is empty to begin with."
@@ -40,7 +40,7 @@ class DotEnvLoaderTest extends TestCase
 
         // Let's try with an non empty .env fiel
         vfsStream::newFile('.env')->withContent('SS_ENVIRONMENT_TYPE="dev"')->at($this->root);
-        $dotenv = new DotEnvLoader($this->root->url() . '/.env', []);
+        $dotenv = new DotEnvLoader($this->root->url() . '/.env');
         $this->assertEquals(
             $dotenv->getInputContent(),
             'SS_ENVIRONMENT_TYPE="dev"',
@@ -71,7 +71,7 @@ class DotEnvLoaderTest extends TestCase
         $dotenv->apply($consts);
         $this->assertEnvContentMatchArray(
             $dotenv->getOutputContent(),
-            array_merge(['SS_DATABASE_NAME'=>'SS_foobar'], $consts),
+            array_merge(['SS_DATABASE_NAME' => 'SS_foobar'], $consts),
             "Output should include existing values that don't conflict with new values."
         );
 
@@ -86,7 +86,7 @@ EOF
         $dotenv->apply($consts);
         $this->assertEnvContentMatchArray(
             $dotenv->getOutputContent(),
-            array_merge(['SS_DATABASE_NAME'=>'SS_foobar'], $consts),
+            array_merge(['SS_DATABASE_NAME' => 'SS_foobar'], $consts),
             "Existing values should be overriden with new values in the getOutputContent."
         );
     }

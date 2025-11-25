@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Global_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\Expression;
 
 /**
  * Go through an `_ss_environment.php` file to see if it's using complex logic that might make it impossible to
@@ -45,6 +46,10 @@ class EnvironmentVisitor extends NodeVisitorAbstract
      */
     public function enterNode(Node $node)
     {
+        if ($node instanceof Expression) {
+            return null;
+        }
+
         if ($node instanceof FuncCall) {
             if ($node->name == 'define') {
                 if ($node->args[1]->value instanceof Scalar) {

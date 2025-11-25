@@ -53,11 +53,18 @@ class LegacyEnvParser
 
     protected function parse()
     {
-        $lexer = new Lexer\Emulative([
-            'usedAttributes' => ['comments', 'startFilePos', 'endFilePos', 'startLine', 'endLine']
-        ]);
+        // Support both PHP Parser 4.x and 5.x
+        if (class_exists('PhpParser\PhpVersion')) {
+            // PHP Parser 5.x+
+            $parser = (new ParserFactory())->createForNewestSupportedVersion();
+        } else {
+            // PHP Parser 4.x
+            $lexer = new Lexer\Emulative([
+                'usedAttributes' => ['comments', 'startFilePos', 'endFilePos', 'startLine', 'endLine']
+            ]);
+            $parser = (new ParserFactory())->create(ParserFactory::PREFER_PHP5, $lexer);
+        }
 
-        $parser = (new ParserFactory())->create(ParserFactory::PREFER_PHP5, $lexer);
         $this->ast = $parser->parse($this->file->getContents());
     }
 

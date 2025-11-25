@@ -106,9 +106,9 @@ class RecomposeCommand extends AbstractCommand implements AutomatedCommand
      * @inheritdoc
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Get our input variables
         $rootPath = $this->getRootPath($input);
@@ -140,7 +140,7 @@ class RecomposeCommand extends AbstractCommand implements AutomatedCommand
                 'Disable the `--quick` flag if you want to force the command to run.',
                 implode(array_keys($targets), ', ')
             ));
-            return null;
+            return 0;
         }
 
         // Compute Recipe equivalence from config
@@ -178,7 +178,7 @@ class RecomposeCommand extends AbstractCommand implements AutomatedCommand
         $console->title('Showing difference');
         if (!$change->hasNewContents($schema->getFullPath())) {
             $console->note("Nothing to upgrade.");
-            return null;
+            return 0;
         }
         $display = new ChangeDisplayer();
         $display->displayChanges($output, $change);
@@ -217,7 +217,7 @@ class RecomposeCommand extends AbstractCommand implements AutomatedCommand
         }
 
 
-        return null;
+        return 0;
     }
 
     /**

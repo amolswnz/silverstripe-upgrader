@@ -142,7 +142,7 @@ class RenameClassesVisitor extends NodeVisitorAbstract
     {
         $replacement = $this->getReplacementClass($stringNode->value);
         if ($replacement) {
-            if (! $this->isNodeRewritable($stringNode)) {
+            if (!$this->isNodeRewritable($stringNode)) {
                 return;
             }
 
@@ -178,7 +178,7 @@ class RenameClassesVisitor extends NodeVisitorAbstract
             }
 
             // Substitute MyClass::class literal in place of string
-            $replacementNode = new Expr\ClassConstFetch(new Name([ $baseName ]), 'class');
+            $replacementNode = new Expr\ClassConstFetch(new Name([$baseName]), 'class');
             $this->source->replaceNode($stringNode, $replacementNode);
 
             if (isset($this->renameWarnings[$baseName])) {
@@ -258,12 +258,12 @@ class RenameClassesVisitor extends NodeVisitorAbstract
         }
 
         // Detect if this node is in a blacklist (e.g. belongs to a private static array key)
-        if (! $this->isNodeRewritable($classNode)) {
+        if (!$this->isNodeRewritable($classNode)) {
             return;
         }
 
         $baseName = $this->logUseStatement($replacement);
-        $this->source->replaceNode($classNode, new Name([ $baseName ]));
+        $this->source->replaceNode($classNode, new Name([$baseName]));
     }
 
     /**
@@ -282,7 +282,7 @@ class RenameClassesVisitor extends NodeVisitorAbstract
     protected function isNodeRewritable(Node $node)
     {
         // Always rewrite non-string class literals
-        if (! $node instanceof Scalar\String_) {
+        if (!$node instanceof Scalar\String_) {
             return true;
         }
 
@@ -335,7 +335,7 @@ class RenameClassesVisitor extends NodeVisitorAbstract
                 throw new \InvalidArgumentException("Could not parse PropertyProperty without a parent Property");
             }
             if ($property->isPrivate() && $property->isStatic()) {
-                return (string)$node->name;
+                return (string) $node->name;
             }
         }
 
@@ -418,10 +418,14 @@ class RenameClassesVisitor extends NodeVisitorAbstract
         }
 
         // Defer the insertion of new use statements until after all other namespace or use statements.
-        if ($node instanceof Stmt\Namespace_
-            || $node instanceof Stmt\Use_
-            || $node instanceof Stmt\GroupUse
-        ) {
+        if ($node instanceof Stmt\Namespace_) {
+            if (!empty($node->stmts)) {
+                $this->insertUseStatementsAfter = max(
+                    $this->insertUseStatementsAfter,
+                    $node->stmts[0]->getAttribute('startFilePos')
+                );
+            }
+        } elseif ($node instanceof Stmt\Use_ || $node instanceof Stmt\GroupUse) {
             // Put any new aliases after existing `use` statements. +1 for trailing `;`
             $this->insertUseStatementsAfter = max(
                 $this->insertUseStatementsAfter,
@@ -452,7 +456,14 @@ class RenameClassesVisitor extends NodeVisitorAbstract
             $factory = new BuilderFactory;
             $useNodes = [];
             foreach ($this->useStatements as $from => $to) {
-                $useNodes[] = $factory->use($from)->as($to)->getNode();
+                $slashPos = strrpos($from, '\\');
+                $baseName = ($slashPos === false) ? $from : substr($from, $slashPos + 1);
+
+                $useBuilder = $factory->use($from);
+                if ($to !== $baseName) {
+                    $useBuilder->as($to);
+                }
+                $useNodes[] = $useBuilder->getNode();
             }
 
             // Insert use statements

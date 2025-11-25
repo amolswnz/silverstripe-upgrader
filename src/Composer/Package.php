@@ -143,7 +143,19 @@ class Package
             $packagist = new Packagist();
             $json = $packagist->findPackageByName($this->getName());
 
-            $this->data = $json['packages'][$this->getName()];
+            // Handle different response formats from Packagist API
+            // /packages/ endpoint returns: {"package": {"name": ..., "versions": {...}}}
+            // /p/ endpoint returns: {"packages": {"package-name": {...versions...}}}
+            if (isset($json['package']['versions'])) {
+                // New API format
+                $this->data = $json['package']['versions'];
+            } elseif (isset($json['packages'][$this->getName()])) {
+                // Old API format
+                $this->data = $json['packages'][$this->getName()];
+            } else {
+                // Return empty array if package data is not available
+                $this->data = [];
+            }
         }
 
         return $this->data;
@@ -158,7 +170,15 @@ class Package
      */
     public function getDevMaster(): array
     {
-        return $this->getData()['dev-master'];
+        $data = $this->getData();
+        if (isset($data['dev-master'])) {
+            return $data['dev-master'];
+        }
+        // Fallback: return the first available version or empty array
+        if (!empty($data)) {
+            return reset($data);
+        }
+        return [];
     }
 
     /**

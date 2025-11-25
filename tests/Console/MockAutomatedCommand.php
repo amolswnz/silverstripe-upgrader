@@ -52,10 +52,11 @@ class MockAutomatedCommand extends AbstractCommand implements AutomatedCommand
             ]);
     }
 
-    public function execute(InputInterface $in, OutputInterface $output)
+    public function execute(InputInterface $in, OutputInterface $output): int
     {
         $this->state['execute'] = true;
         $this->args['--exec'] = $in->getOption('exec');
+        return 0;
     }
 
     protected function enrichArgs(array $arg): array

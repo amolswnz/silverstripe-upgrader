@@ -85,9 +85,9 @@ class AllInOneCommand extends AbstractCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Get our input variables
         $rootPath = $this->getRootPath($input);
@@ -140,7 +140,7 @@ class AllInOneCommand extends AbstractCommand
             $output
         );
 
-        return null;
+        return 0;
     }
 
     /**

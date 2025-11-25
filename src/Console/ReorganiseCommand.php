@@ -47,9 +47,9 @@ class ReorganiseCommand extends AbstractCommand implements AutomatedCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $rootPath = $this->getRootPath($input);
         $write = $input->getOption('write');
@@ -121,7 +121,7 @@ class ReorganiseCommand extends AbstractCommand implements AutomatedCommand
         }
 
 
-        return null;
+        return 0;
     }
 
     /**

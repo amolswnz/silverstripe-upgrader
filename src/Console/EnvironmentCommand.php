@@ -54,9 +54,9 @@ class EnvironmentCommand extends AbstractCommand implements AutomatedCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return int|null
+     * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $rootPath = $this->getRootPath($input);
         $write = $input->getOption('write');
@@ -73,7 +73,7 @@ class EnvironmentCommand extends AbstractCommand implements AutomatedCommand
                 "Could not find any `%s` file. Skipping environement upgrade.",
                 self::SS3_ENV_FILE
             ));
-            return null;
+            return 0;
         }
 
         // Load the env file into a parser
@@ -82,7 +82,7 @@ class EnvironmentCommand extends AbstractCommand implements AutomatedCommand
         } catch (\Exception $ex) {
             $output->writeln("There was an error when parsing your `_ss_environment.php` file.");
             $output->writeln($ex->getMessage());
-            return null;
+            return 0;
         }
 
         // Get constants from the legacy file
@@ -118,7 +118,7 @@ class EnvironmentCommand extends AbstractCommand implements AutomatedCommand
             $output->writeln("Changes not saved; Run with --write to commit to disk");
         }
 
-        return null;
+        return 0;
     }
 
     /**

@@ -67,8 +67,8 @@ class ChangeDisplayer
     {
         if ($changes->hasNewContents($path)) {
             // Show actual output if -v
-            $new = preg_split('~\R~u', $changes->newContents($path));
-            $old = preg_split('~\R~u', $changes->oldContents($path));
+            $new = preg_split('~\R~u', (string) $changes->newContents($path));
+            $old = preg_split('~\R~u', (string) $changes->oldContents($path));
             $diff = new \Diff($old, $new);
             $render = $diff->render(new Diff_Renderer_Text_Unified());
             $output->writeln("<comment>{$render}</comment>");

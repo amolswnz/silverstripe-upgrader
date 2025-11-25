@@ -18,7 +18,7 @@ foreach ($paths as $path) {
 }
 
 use SilverStripe\Upgrader\Console as Upgrader;
-use SilverStripe\Upgrader\Util\UpdateChecker;
+
 use Symfony\Component\Console\Application;
 use M1\Env\Parser;
 
@@ -33,11 +33,7 @@ if (file_exists($dotEnvPath)) {
     }
 }
 
-$nextVersion = UpdateChecker::getShowNewVersion($version);
-if ($nextVersion && $nextVersion != $version) {
-    echo "A new version of the silverstripe upgrader is available. " .
-        "Run the `self-update` command to get version $nextVersion. \n\n";
-}
+
 
 $application = new Application();
 $application->setName("SilverStripe Upgrader");
@@ -51,5 +47,5 @@ $application->add(new Upgrader\RecomposeCommand());
 $application->add(new Upgrader\ReorganiseCommand());
 $application->add(new Upgrader\WebrootCommand());
 $application->add(new Upgrader\AllInOneCommand());
-$application->add(new Upgrader\SelfUpdateCommand());
+
 $application->run();

@@ -63,7 +63,13 @@ class PHPStanState
         // Create container from factory
         $containerFactory = new ContainerFactory(getcwd());
         $files = $this->getConfigFiles($containerFactory);
-        $this->container = $containerFactory->create(sys_get_temp_dir(), $files);
+
+        // PHPStan API changed - now requires 3 parameters: tempDir, files, and analysedPaths
+        $this->container = $containerFactory->create(
+            sys_get_temp_dir(),
+            $files,
+            [] // analysedPaths - empty array for now
+        );
     }
 
     /**

@@ -20,7 +20,7 @@ abstract class BaseVisitorTest extends TestCase
      */
     protected $codeCollection = null;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->setUpInspect();
@@ -30,7 +30,7 @@ abstract class BaseVisitorTest extends TestCase
         $this->autoloader->addCollection($this->codeCollection);
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         $this->codeCollection = null;
         $this->tearDownInspect();
